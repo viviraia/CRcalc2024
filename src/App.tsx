@@ -5,7 +5,7 @@ import { PartyEditor } from './components/PartyEditor';
 import { ResultPanel } from './components/ResultPanel';
 import { SourcePicker } from './components/SourcePicker';
 import { useBestiary, useSourceIndex } from './hooks/useBestiary';
-import { DEFAULT_SOURCE, type Monster } from './lib/fiveTools';
+import { DEFAULT_SOURCE, FIVETOOLS_URL, type Monster } from './lib/fiveTools';
 import { partyBudget, type PartyGroup } from './lib/rules2024';
 
 function usePersisted<T>(key: string, initial: T) {
@@ -47,8 +47,8 @@ export default function App() {
         <h1>D&amp;D 2024 Encounter Calculator</h1>
         <p className="muted">
           Rates combat encounters with the 2024 Dungeon Master&apos;s Guide XP budgets. Monster data from{' '}
-          <a href="https://5e.tools" target="_blank" rel="noreferrer">
-            5e.tools
+          <a href={FIVETOOLS_URL} target="_blank" rel="noreferrer">
+            {new URL(FIVETOOLS_URL).host}
           </a>
           .
         </p>

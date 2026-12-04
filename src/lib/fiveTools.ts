@@ -1,7 +1,21 @@
 import { crToNumber, crToXp } from './rules2024';
 
-// 5e.tools blocks cross-origin requests; its GitHub mirror serves the same data with CORS enabled.
-export const DATA_BASE = 'https://raw.githubusercontent.com/5etools-mirror-3/5etools-src/main/data';
+// Configured at build time (see .env.example / GitHub Actions secrets).
+const env = import.meta.env;
+const trimSlash = (s: string) => s.replace(/\/+$/, '');
+const SITE_URL = env.VITE_FIVETOOLS_URL ? trimSlash(env.VITE_FIVETOOLS_URL) : '';
+
+/** Site used for monster links. */
+export const FIVETOOLS_URL = SITE_URL || 'https://5e.tools';
+// Without a configured site, fall back to the public GitHub mirror (5e.tools itself blocks CORS).
+export const DATA_BASE = SITE_URL
+  ? `${SITE_URL}/data`
+  : 'https://raw.githubusercontent.com/5etools-mirror-3/5etools-src/main/data';
+
+const AUTH_HEADERS: HeadersInit | undefined =
+  SITE_URL && env.VITE_FIVETOOLS_USERNAME
+    ? { Authorization: `Basic ${btoa(`${env.VITE_FIVETOOLS_USERNAME}:${env.VITE_FIVETOOLS_PASSWORD ?? ''}`)}` }
+    : undefined;
 export const DEFAULT_SOURCE = 'XMM'; // 2024 Monster Manual
 
 export interface Monster {
@@ -86,13 +100,13 @@ export function normaliseMonsters(
 }
 
 export function fiveToolsUrl(m: Pick<Monster, 'name' | 'source'>): string {
-  return `https://5e.tools/bestiary.html#${encodeURIComponent(`${m.name}_${m.source}`.toLowerCase())}`;
+  return `${FIVETOOLS_URL}/bestiary.html#${encodeURIComponent(`${m.name}_${m.source}`.toLowerCase())}`;
 }
 
 const cache = new Map<string, Promise<unknown>>();
 function getJson<T>(path: string): Promise<T> {
   if (!cache.has(path)) {
-    const p = fetch(`${DATA_BASE}/${path}`).then((r) => {
+    const p = fetch(`${DATA_BASE}/${path}`, { headers: AUTH_HEADERS }).then((r) => {
       if (!r.ok) throw new Error(`Failed to load ${path}: ${r.status}`);
       return r.json();
     });

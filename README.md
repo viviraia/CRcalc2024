@@ -14,7 +14,25 @@ The app shows the difficulty (Trivial / Low / Moderate / High / Beyond High), th
 Monsters with a lair can be toggled to use their in-lair XP.
 
 ## Data
-Monster data is fetched at runtime from the 5etools GitHub mirror (`5etools-mirror-3/5etools-src`), because 5e.tools does not allow cross-origin requests. The 2024 Monster Manual (`XMM`) is loaded by default, and any other bestiary source can be turned on under **Sources**.
+Monster data is fetched at runtime from a 5etools site. The 2024 Monster Manual (`XMM`) is loaded by default, and any other bestiary source can be turned on under **Sources**.
+
+### Configuration
+These are set at build time:
+
+| Env var | GitHub secret | Purpose |
+|---|---|---|
+| `VITE_FIVETOOLS_URL` | `FIVETOOLS_URL` | Site root, e.g. `https://5etools.ryu1.net`. Data is read from `<url>/data/`. |
+| `VITE_FIVETOOLS_USERNAME` | `FIVETOOLS_USERNAME` | HTTP Basic auth username |
+| `VITE_FIVETOOLS_PASSWORD` | `FIVETOOLS_PASSWORD` | HTTP Basic auth password |
+
+If `VITE_FIVETOOLS_URL` is not set, the app falls back to the public GitHub mirror of the 5etools data, with no authentication.
+
+- **Locally:** copy `.env.example` to `.env.local` and fill in the values (that file is git-ignored).
+- **CI:** add the three secrets under *Settings → Secrets and variables → Actions*. `.github/workflows/deploy.yml` builds with them and deploys to GitHub Pages.
+
+> **Warning:** this is a static site, so the credentials are written into the built JavaScript. Anyone who can open the deployed page can read them. Only deploy somewhere private, or use credentials that are fine to share with everyone who uses the app.
+>
+> The data server must also allow cross-origin requests from the app's origin. It needs to answer the `OPTIONS` preflight **without** requiring auth and return `Access-Control-Allow-Origin` and `Access-Control-Allow-Headers: Authorization`. This is not needed if the app is served from the same host.
 
 ## Development
 ```sh
